@@ -1,0 +1,90 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Cloudadapt: a billing view of all cost, shared with your home account only",
+  "Metadata": {
+    "Cloudadapt": {
+      "artifact": "aws-billing-view",
+      "version": "1.0.0"
+    }
+  },
+  "Parameters": {
+    "Reference": {
+      "Type": "String",
+      "AllowedPattern": "^[a-z2-7]{20}$",
+      "MaxLength": 20,
+      "Description": "The public reference: anyone can look it up and see which organization this connects"
+    },
+    "HomeAccountId": {
+      "Type": "String",
+      "AllowedPattern": "^[0-9]{12}$",
+      "MaxLength": 12,
+      "Description": "Your home account"
+    }
+  },
+  "Resources": {
+    "BillingView": {
+      "Type": "AWS::Billing::BillingView",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "cloudadapt-${Reference}"
+        },
+        "Description": {
+          "Fn::Sub": "Cloudadapt cost totals, reference ${Reference}, aws-billing-view 1.0.0"
+        },
+        "SourceViews": [
+          {
+            "Fn::Sub": "arn:aws:billing::${AWS::AccountId}:billingview/primary"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "cloudadapt:reference",
+            "Value": {
+              "Ref": "Reference"
+            }
+          }
+        ]
+      }
+    },
+    "Share": {
+      "Type": "AWS::RAM::ResourceShare",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "cloudadapt-${Reference}"
+        },
+        "ResourceArns": [
+          {
+            "Fn::GetAtt": [
+              "BillingView",
+              "Arn"
+            ]
+          }
+        ],
+        "Principals": [
+          {
+            "Ref": "HomeAccountId"
+          }
+        ],
+        "AllowExternalPrincipals": false,
+        "Tags": [
+          {
+            "Key": "cloudadapt:reference",
+            "Value": {
+              "Ref": "Reference"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "BillingViewArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "BillingView",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

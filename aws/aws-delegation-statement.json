@@ -1,0 +1,19 @@
+{
+  "Sid": "CloudadaptRead${Reference}",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::${HomeAccountId}:root"
+  },
+  "Condition": {
+    "ArnLike": {
+      "aws:PrincipalArn": "arn:aws:iam::${HomeAccountId}:role/*Cloudadapt-*-org"
+    }
+  },
+  "Action": [
+    "organizations:ListAccounts",
+    "organizations:ListRoots",
+    "organizations:ListOrganizationalUnitsForParent",
+    "organizations:ListParents"
+  ],
+  "Resource": "*"
+}

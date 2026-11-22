@@ -1,0 +1,478 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Cloudadapt: the organization role of the home account, read only",
+  "Metadata": {
+    "Cloudadapt": {
+      "artifact": "aws-organization-role",
+      "version": "1.0.0"
+    }
+  },
+  "Parameters": {
+    "ExternalIdStem": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9_-]{16,128}$",
+      "MaxLength": 128,
+      "Description": "The external id’s stem, as the connect page shows it. The account’s id is added to it here"
+    },
+    "PreviousExternalIdStem": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[A-Za-z0-9_-]{16,128}$",
+      "MaxLength": 128,
+      "Description": "Optional, empty by default: a second external id’s stem, accepted beside the new one while you rotate"
+    },
+    "Reference": {
+      "Type": "String",
+      "AllowedPattern": "^[a-z2-7]{20}$",
+      "MaxLength": 20,
+      "Description": "The public reference: anyone can look it up and see which organization this connects"
+    },
+    "RoleSuffix": {
+      "Type": "String",
+      "AllowedPattern": "^[0-9a-f]{8}$",
+      "MaxLength": 8,
+      "Description": "The suffix of the role’s name, as the connect page shows it"
+    },
+    "RoleNamePrefix": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[A-Za-z0-9_+=,.@-]{0,32}$",
+      "MaxLength": 32,
+      "Description": "Written before the role’s name, for naming rules of your own"
+    },
+    "RolePath": {
+      "Type": "String",
+      "Default": "/",
+      "AllowedPattern": "^/([A-Za-z0-9_+=,.@-]+/)*$",
+      "MaxLength": 512,
+      "Description": "The role’s path"
+    },
+    "PermissionsBoundary": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:aws:iam::[0-9]{12}:policy/[A-Za-z0-9_+=,.@/-]+$",
+      "MaxLength": 2048,
+      "Description": "A permissions boundary your organization requires, or empty"
+    },
+    "AllowedRegions": {
+      "Type": "CommaDelimitedList",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$",
+      "Description": "The regions the role may read in, comma separated, or empty for all"
+    },
+    "AccountList": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Account list: the organization tree and account names"
+    },
+    "CostTotals": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Cost totals: Cost Explorer, USD 0.01 a request, under a ceiling"
+    },
+    "BillingViewArn": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:aws:billing::[0-9]{12}:billingview/[A-Za-z0-9_:/-]+$",
+      "MaxLength": 160,
+      "Description": "The billing view the management account shared with this account"
+    }
+  },
+  "Rules": {
+    "CostNeedsTheView": {
+      "RuleCondition": {
+        "Fn::Equals": [
+          {
+            "Ref": "CostTotals"
+          },
+          "true"
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "BillingViewArn"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Cost totals are read through the shared view"
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "HasBoundary": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PermissionsBoundary"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasPreviousStem": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PreviousExternalIdStem"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasRegions": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Fn::Join": [
+                "",
+                {
+                  "Ref": "AllowedRegions"
+                }
+              ]
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "OnAccountList": {
+      "Fn::Equals": [
+        {
+          "Ref": "AccountList"
+        },
+        "true"
+      ]
+    },
+    "OnCostTotals": {
+      "Fn::Equals": [
+        {
+          "Ref": "CostTotals"
+        },
+        "true"
+      ]
+    }
+  },
+  "Resources": {
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::Sub": "${RoleNamePrefix}Cloudadapt-${RoleSuffix}-org"
+        },
+        "Path": {
+          "Ref": "RolePath"
+        },
+        "Description": {
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-organization-role 1.0.0, https://github.com/kubeadapt/cloudadapt-aws-templates"
+        },
+        "MaxSessionDuration": 3600,
+        "PermissionsBoundary": {
+          "Fn::If": [
+            "HasBoundary",
+            {
+              "Ref": "PermissionsBoundary"
+            },
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Assume",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::099858267394:root"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "sts:ExternalId": {
+                    "Fn::If": [
+                      "HasPreviousStem",
+                      [
+                        {
+                          "Fn::Sub": "${ExternalIdStem}.${AWS::AccountId}"
+                        },
+                        {
+                          "Fn::Sub": "${PreviousExternalIdStem}.${AWS::AccountId}"
+                        }
+                      ],
+                      {
+                        "Fn::Sub": "${ExternalIdStem}.${AWS::AccountId}"
+                      }
+                    ]
+                  }
+                },
+                "ArnEquals": {
+                  "aws:PrincipalArn": "arn:aws:iam::099858267394:role/cloudadapt-connector"
+                }
+              }
+            },
+            {
+              "Sid": "SessionAttributes",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::099858267394:root"
+              },
+              "Action": [
+                "sts:SetSourceIdentity",
+                "sts:TagSession"
+              ],
+              "Condition": {
+                "ArnEquals": {
+                  "aws:PrincipalArn": "arn:aws:iam::099858267394:role/cloudadapt-connector"
+                }
+              }
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Ref": "RoleDenies"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "cloudadapt-read",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "SignInCheck",
+                  "Effect": "Allow",
+                  "Action": "organizations:DescribeOrganization",
+                  "Resource": "*"
+                },
+                {
+                  "Fn::If": [
+                    "OnAccountList",
+                    {
+                      "Sid": "AccountList",
+                      "Effect": "Allow",
+                      "Action": [
+                        "organizations:ListAccounts",
+                        "organizations:ListRoots",
+                        "organizations:ListOrganizationalUnitsForParent",
+                        "organizations:ListParents"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnCostTotals",
+                    {
+                      "Sid": "BillingViews",
+                      "Effect": "Allow",
+                      "Action": "billing:ListBillingViews",
+                      "Resource": "*"
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnCostTotals",
+                    {
+                      "Sid": "CostTotalsThroughView",
+                      "Effect": "Allow",
+                      "Action": [
+                        "billing:GetBillingView",
+                        "ce:GetCostAndUsage",
+                        "ce:GetCostForecast"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "${BillingViewArn}"
+                        }
+                      ]
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "cloudadapt:reference",
+            "Value": {
+              "Ref": "Reference"
+            }
+          },
+          {
+            "Key": "cloudadapt:artifact",
+            "Value": "aws-organization-role@1.0.0"
+          }
+        ]
+      }
+    },
+    "RoleDenies": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "Description": {
+          "Fn::Sub": "Cloudadapt: reads this role never makes, reference ${Reference}"
+        },
+        "Path": {
+          "Ref": "RolePath"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyReadsOfSecretsAndData",
+              "Effect": "Deny",
+              "Action": [
+                "ec2:DescribeVpnConnections",
+                "ec2:DescribeInstanceAttribute",
+                "ec2:DescribeLaunchTemplateVersions",
+                "ec2:DescribeSpotFleetRequests",
+                "ec2:DescribeSpotInstanceRequests",
+                "autoscaling:DescribeLaunchConfigurations",
+                "lambda:ListFunctions",
+                "lambda:ListVersionsByFunction",
+                "lambda:GetFunctionConfiguration",
+                "lambda:GetFunction",
+                "ecs:DescribeTaskDefinition",
+                "ecs:DescribeTasks",
+                "cloudformation:DescribeStacks",
+                "cloudformation:GetTemplate",
+                "directconnect:DescribeVirtualInterfaces",
+                "cognito-idp:ListUsers",
+                "sns:ListSubscriptions",
+                "sagemaker:Describe*",
+                "glue:GetJobRuns",
+                "codebuild:BatchGetProjects",
+                "batch:DescribeJobDefinitions",
+                "cloudtrail:LookupEvents",
+                "s3:ListBucket",
+                "s3:GetObjectVersion",
+                "s3:GetObjectTorrent",
+                "s3:GetObjectVersionTorrent",
+                "s3:ListBucketVersions",
+                "ssm:GetParameter*",
+                "secretsmanager:GetSecretValue",
+                "cognito-idp:DescribeUserPoolClient",
+                "glue:GetConnection*",
+                "ec2:GetPasswordData",
+                "ec2:GetConsoleOutput",
+                "s3:GetObject",
+                "dynamodb:GetItem",
+                "dynamodb:Query",
+                "dynamodb:Scan",
+                "logs:GetLogEvents",
+                "logs:FilterLogEvents",
+                "sqs:ReceiveMessage",
+                "kinesis:GetRecords",
+                "athena:GetQueryResults",
+                "ecr:BatchGetImage",
+                "codecommit:GetFile",
+                "dynamodb:BatchGetItem",
+                "dynamodb:PartiQLSelect",
+                "dynamodb:GetRecords",
+                "account:GetAlternateContact",
+                "account:GetPrimaryEmail",
+                "account:GetContactInformation",
+                "iam:List*",
+                "iam:GetLoginProfile",
+                "route53:List*",
+                "config:SelectResourceConfig",
+                "config:BatchGetResourceConfig",
+                "config:GetResourceConfigHistory",
+                "config:SelectAggregateResourceConfig",
+                "config:BatchGetAggregateResourceConfig",
+                "config:GetAggregateResourceConfig",
+                "tag:GetResources",
+                "amplify:ListApps",
+                "amplify:GetApp",
+                "amplify:GetBranch",
+                "amplify:ListBranches",
+                "apprunner:DescribeService",
+                "elasticbeanstalk:DescribeConfigurationSettings",
+                "codebuild:BatchGetBuilds",
+                "batch:DescribeJobs",
+                "sagemaker:DescribeModel",
+                "sagemaker:DescribeNotebookInstanceLifecycleConfig",
+                "elasticmapreduce:DescribeCluster",
+                "elasticmapreduce:ListSteps",
+                "elasticmapreduce:DescribeStep",
+                "elasticmapreduce:ListBootstrapActions",
+                "glue:GetJob",
+                "glue:GetJobs",
+                "states:DescribeExecution",
+                "states:GetExecutionHistory",
+                "states:DescribeStateMachine",
+                "ssm:ListCommands",
+                "ssm:ListCommandInvocations",
+                "ssm:GetCommandInvocation",
+                "ssm:GetDocument",
+                "rds:DownloadDBLogFilePortion",
+                "apigateway:GET",
+                "kafkaconnect:DescribeConnector",
+                "kafkaconnect:DescribeConnectorOperation",
+                "lambda:GetLayerVersion",
+                "eks:DescribeAddon",
+                "ec2:DescribeLaunchTemplates",
+                "ec2:DescribePrincipalIdFormat",
+                "ec2:DescribeBundleTasks",
+                "ec2:DescribeConversionTasks",
+                "ec2:DescribeImportImageTasks",
+                "ec2:DescribeImportSnapshotTasks",
+                "ec2:DescribeImageAttribute",
+                "autoscaling:DescribeLifecycleHooks",
+                "elasticloadbalancing:DescribeListeners",
+                "elasticloadbalancing:DescribeRules",
+                "elasticloadbalancing:DescribeWebACLAssociation"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "RoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Role",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

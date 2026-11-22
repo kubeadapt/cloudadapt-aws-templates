@@ -1,0 +1,1243 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Cloudadapt: the payer role of the management account, read only",
+  "Metadata": {
+    "Cloudadapt": {
+      "artifact": "aws-payer-role",
+      "version": "1.0.0"
+    }
+  },
+  "Parameters": {
+    "ExternalIdStem": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9_-]{16,128}$",
+      "MaxLength": 128,
+      "Description": "The external id’s stem, as the connect page shows it. The account’s id is added to it here"
+    },
+    "PreviousExternalIdStem": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[A-Za-z0-9_-]{16,128}$",
+      "MaxLength": 128,
+      "Description": "Optional, empty by default: a second external id’s stem, accepted beside the new one while you rotate"
+    },
+    "Reference": {
+      "Type": "String",
+      "AllowedPattern": "^[a-z2-7]{20}$",
+      "MaxLength": 20,
+      "Description": "The public reference: anyone can look it up and see which organization this connects"
+    },
+    "RoleSuffix": {
+      "Type": "String",
+      "AllowedPattern": "^[0-9a-f]{8}$",
+      "MaxLength": 8,
+      "Description": "The suffix of the role’s name, as the connect page shows it"
+    },
+    "RoleNamePrefix": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[A-Za-z0-9_+=,.@-]{0,32}$",
+      "MaxLength": 32,
+      "Description": "Written before the role’s name, for naming rules of your own"
+    },
+    "RolePath": {
+      "Type": "String",
+      "Default": "/",
+      "AllowedPattern": "^/([A-Za-z0-9_+=,.@-]+/)*$",
+      "MaxLength": 512,
+      "Description": "The role’s path"
+    },
+    "PermissionsBoundary": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:aws:iam::[0-9]{12}:policy/[A-Za-z0-9_+=,.@/-]+$",
+      "MaxLength": 2048,
+      "Description": "A permissions boundary your organization requires, or empty"
+    },
+    "AllowedRegions": {
+      "Type": "CommaDelimitedList",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$",
+      "Description": "The regions the role may read in, comma separated, or empty for all"
+    },
+    "CostTotals": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Cost totals: Cost Explorer, USD 0.01 a request, under a ceiling"
+    },
+    "InvoiceTotals": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Invoice totals: invoice summaries"
+    },
+    "BillExport": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Bill export: finding the exports this account has"
+    },
+    "AccountList": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Account list: the organization tree and account names"
+    },
+    "CommitmentsHeld": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Commitments held: savings plans and reservations"
+    },
+    "NetworkLayout": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Network layout: networks, subnets, routes, gateways, endpoints, load balancers"
+    },
+    "ClustersAndMachines": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Clusters and machines: clusters, node groups, instances, volumes, scaling groups"
+    },
+    "ResourceConfiguration": {
+      "Type": "String",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Default": "false",
+      "Description": "Resource configuration: the wide list of the full read-only preset"
+    },
+    "ExportBucket": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$",
+      "MaxLength": 63,
+      "Description": "An export read where you keep it: its bucket, or empty"
+    },
+    "ExportPrefix": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$",
+      "MaxLength": 128,
+      "Description": "Its folder, exactly: only this folder is read. No wildcard"
+    },
+    "ExportRegion": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-z]{2}(-[a-z]+)+-[0-9]{1,2}$",
+      "MaxLength": 20,
+      "Description": "The bucket’s region",
+      "AllowedValues": [
+        "",
+        "af-south-1",
+        "ap-east-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "me-west-1",
+        "mx-central-1",
+        "sa-east-1",
+        "sa-west-1",
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2"
+      ]
+    },
+    "ExportKey": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:aws:kms:[a-z0-9-]+:[0-9]{12}:key/[0-9a-f-]{36}$",
+      "MaxLength": 128,
+      "Description": "The key the bucket is encrypted with, or empty"
+    }
+  },
+  "Rules": {
+    "InPlaceNeedsItsFolder": {
+      "RuleCondition": {
+        "Fn::Not": [
+          {
+            "Fn::Equals": [
+              {
+                "Ref": "ExportBucket"
+              },
+              ""
+            ]
+          }
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "ExportPrefix"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Only a named folder is read, never a whole bucket"
+        },
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "ExportRegion"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "The bucket’s region"
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "HasBoundary": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PermissionsBoundary"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasPreviousStem": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PreviousExternalIdStem"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasRegions": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Fn::Join": [
+                "",
+                {
+                  "Ref": "AllowedRegions"
+                }
+              ]
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "OnCostTotals": {
+      "Fn::Equals": [
+        {
+          "Ref": "CostTotals"
+        },
+        "true"
+      ]
+    },
+    "OnInvoiceTotals": {
+      "Fn::Equals": [
+        {
+          "Ref": "InvoiceTotals"
+        },
+        "true"
+      ]
+    },
+    "OnBillExport": {
+      "Fn::Equals": [
+        {
+          "Ref": "BillExport"
+        },
+        "true"
+      ]
+    },
+    "InPlace": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ExportBucket"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "InPlaceKey": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ExportKey"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "InPlaceAndInPlaceKey": {
+      "Fn::And": [
+        {
+          "Condition": "InPlace"
+        },
+        {
+          "Condition": "InPlaceKey"
+        }
+      ]
+    },
+    "OnAccountList": {
+      "Fn::Equals": [
+        {
+          "Ref": "AccountList"
+        },
+        "true"
+      ]
+    },
+    "OnCommitmentsHeld": {
+      "Fn::Equals": [
+        {
+          "Ref": "CommitmentsHeld"
+        },
+        "true"
+      ]
+    },
+    "OnNetworkLayout": {
+      "Fn::Equals": [
+        {
+          "Ref": "NetworkLayout"
+        },
+        "true"
+      ]
+    },
+    "OnClustersAndMachines": {
+      "Fn::Equals": [
+        {
+          "Ref": "ClustersAndMachines"
+        },
+        "true"
+      ]
+    },
+    "NotInPlace": {
+      "Fn::Not": [
+        {
+          "Condition": "InPlace"
+        }
+      ]
+    },
+    "OnResourceConfiguration": {
+      "Fn::Equals": [
+        {
+          "Ref": "ResourceConfiguration"
+        },
+        "true"
+      ]
+    }
+  },
+  "Resources": {
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::Sub": "${RoleNamePrefix}Cloudadapt-${RoleSuffix}-payer"
+        },
+        "Path": {
+          "Ref": "RolePath"
+        },
+        "Description": {
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-payer-role 1.0.0, https://github.com/kubeadapt/cloudadapt-aws-templates"
+        },
+        "MaxSessionDuration": 3600,
+        "PermissionsBoundary": {
+          "Fn::If": [
+            "HasBoundary",
+            {
+              "Ref": "PermissionsBoundary"
+            },
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "Assume",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::099858267394:root"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "sts:ExternalId": {
+                    "Fn::If": [
+                      "HasPreviousStem",
+                      [
+                        {
+                          "Fn::Sub": "${ExternalIdStem}.${AWS::AccountId}"
+                        },
+                        {
+                          "Fn::Sub": "${PreviousExternalIdStem}.${AWS::AccountId}"
+                        }
+                      ],
+                      {
+                        "Fn::Sub": "${ExternalIdStem}.${AWS::AccountId}"
+                      }
+                    ]
+                  }
+                },
+                "ArnEquals": {
+                  "aws:PrincipalArn": "arn:aws:iam::099858267394:role/cloudadapt-connector"
+                }
+              }
+            },
+            {
+              "Sid": "SessionAttributes",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "arn:aws:iam::099858267394:root"
+              },
+              "Action": [
+                "sts:SetSourceIdentity",
+                "sts:TagSession"
+              ],
+              "Condition": {
+                "ArnEquals": {
+                  "aws:PrincipalArn": "arn:aws:iam::099858267394:role/cloudadapt-connector"
+                }
+              }
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Ref": "RoleDenies"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "cloudadapt-read",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "SignInCheck",
+                  "Effect": "Allow",
+                  "Action": "organizations:DescribeOrganization",
+                  "Resource": "*"
+                },
+                {
+                  "Fn::If": [
+                    "OnCostTotals",
+                    {
+                      "Sid": "CostTotals",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ce:GetCostAndUsage",
+                        "ce:GetCostForecast",
+                        "ce:GetSavingsPlansUtilization",
+                        "ce:GetSavingsPlansUtilizationDetails",
+                        "ce:GetSavingsPlansCoverage",
+                        "ce:GetReservationUtilization",
+                        "ce:GetReservationCoverage",
+                        "ce:GetSavingsPlansPurchaseRecommendation",
+                        "ce:GetReservationPurchaseRecommendation",
+                        "ce:GetAnomalies"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnInvoiceTotals",
+                    {
+                      "Sid": "InvoiceTotals",
+                      "Effect": "Allow",
+                      "Action": "invoicing:ListInvoiceSummaries",
+                      "Resource": "*"
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnBillExport",
+                    {
+                      "Sid": "ExportsFind",
+                      "Effect": "Allow",
+                      "Action": [
+                        "bcm-data-exports:ListExports",
+                        "bcm-data-exports:GetExport",
+                        "bcm-data-exports:ListExecutions",
+                        "cur:DescribeReportDefinitions"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "InPlace",
+                    {
+                      "Sid": "ExportInPlaceObjects",
+                      "Effect": "Allow",
+                      "Action": [
+                        "s3:GetObject",
+                        "s3:GetObjectVersion"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:aws:s3:::${ExportBucket}/${ExportPrefix}/*"
+                        }
+                      ]
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "InPlace",
+                    {
+                      "Sid": "ExportInPlaceList",
+                      "Effect": "Allow",
+                      "Action": "s3:ListBucket",
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:aws:s3:::${ExportBucket}"
+                        }
+                      ],
+                      "Condition": {
+                        "StringLike": {
+                          "s3:prefix": [
+                            {
+                              "Fn::Sub": "${ExportPrefix}/*"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "InPlace",
+                    {
+                      "Sid": "ExportInPlaceBucket",
+                      "Effect": "Allow",
+                      "Action": "s3:GetBucketLocation",
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:aws:s3:::${ExportBucket}"
+                        }
+                      ]
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "InPlaceAndInPlaceKey",
+                    {
+                      "Sid": "ExportInPlaceKey",
+                      "Effect": "Allow",
+                      "Action": "kms:Decrypt",
+                      "Resource": [
+                        {
+                          "Fn::Sub": "${ExportKey}"
+                        }
+                      ],
+                      "Condition": {
+                        "StringEquals": {
+                          "kms:ViaService": {
+                            "Fn::Sub": "s3.${ExportRegion}.amazonaws.com"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnAccountList",
+                    {
+                      "Sid": "AccountList",
+                      "Effect": "Allow",
+                      "Action": [
+                        "organizations:ListAccounts",
+                        "organizations:ListRoots",
+                        "organizations:ListOrganizationalUnitsForParent",
+                        "organizations:ListParents"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnCommitmentsHeld",
+                    {
+                      "Sid": "CommitmentsHeld",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:DescribeReservedInstances",
+                        "ec2:DescribeReservedInstancesModifications",
+                        "rds:DescribeReservedDBInstances",
+                        "elasticache:DescribeReservedCacheNodes",
+                        "es:DescribeReservedInstances",
+                        "redshift:DescribeReservedNodes",
+                        "memorydb:DescribeReservedNodes"
+                      ],
+                      "Resource": "*",
+                      "Condition": {
+                        "Fn::If": [
+                          "HasRegions",
+                          {
+                            "StringEquals": {
+                              "aws:RequestedRegion": {
+                                "Ref": "AllowedRegions"
+                              }
+                            }
+                          },
+                          {
+                            "Ref": "AWS::NoValue"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnCommitmentsHeld",
+                    {
+                      "Sid": "SavingsPlansHeld",
+                      "Effect": "Allow",
+                      "Action": [
+                        "savingsplans:DescribeSavingsPlans",
+                        "savingsplans:DescribeSavingsPlanRates"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnNetworkLayout",
+                    {
+                      "Sid": "NetworkLayout",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:DescribeRegions",
+                        "ec2:DescribeVpcs",
+                        "ec2:DescribeSubnets",
+                        "ec2:DescribeRouteTables",
+                        "ec2:DescribeNatGateways",
+                        "ec2:DescribeInternetGateways",
+                        "ec2:DescribeEgressOnlyInternetGateways",
+                        "ec2:DescribeVpcEndpoints",
+                        "ec2:DescribeVpcPeeringConnections",
+                        "ec2:DescribeNetworkInterfaces",
+                        "ec2:DescribeManagedPrefixLists",
+                        "ec2:GetManagedPrefixListEntries",
+                        "elasticloadbalancing:DescribeLoadBalancers"
+                      ],
+                      "Resource": "*",
+                      "Condition": {
+                        "Fn::If": [
+                          "HasRegions",
+                          {
+                            "StringEquals": {
+                              "aws:RequestedRegion": {
+                                "Ref": "AllowedRegions"
+                              }
+                            }
+                          },
+                          {
+                            "Ref": "AWS::NoValue"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnNetworkLayout",
+                    {
+                      "Sid": "NetworkLayoutOnReference",
+                      "Effect": "Allow",
+                      "Action": [
+                        "ec2:DescribeTransitGatewayVpcAttachments",
+                        "ec2:DescribeTransitGateways",
+                        "ec2:DescribeTransitGatewayRouteTables",
+                        "ec2:SearchTransitGatewayRoutes",
+                        "ec2:DescribeVpnGateways",
+                        "elasticloadbalancing:DescribeLoadBalancerAttributes",
+                        "elasticloadbalancing:DescribeTargetGroups",
+                        "elasticloadbalancing:DescribeTargetGroupAttributes",
+                        "network-firewall:ListFirewalls",
+                        "network-firewall:DescribeFirewall"
+                      ],
+                      "Resource": "*",
+                      "Condition": {
+                        "Fn::If": [
+                          "HasRegions",
+                          {
+                            "StringEquals": {
+                              "aws:RequestedRegion": {
+                                "Ref": "AllowedRegions"
+                              }
+                            }
+                          },
+                          {
+                            "Ref": "AWS::NoValue"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
+                  "Fn::If": [
+                    "OnClustersAndMachines",
+                    {
+                      "Sid": "ClustersAndMachines",
+                      "Effect": "Allow",
+                      "Action": [
+                        "eks:ListClusters",
+                        "eks:DescribeCluster",
+                        "eks:ListNodegroups",
+                        "eks:DescribeNodegroup",
+                        "eks:ListFargateProfiles",
+                        "eks:DescribeFargateProfile",
+                        "ec2:DescribeInstances",
+                        "ec2:DescribeVolumes",
+                        "ec2:DescribeInstanceTypes",
+                        "ec2:DescribeAvailabilityZones",
+                        "ec2:DescribeCapacityReservations",
+                        "autoscaling:DescribeAutoScalingGroups"
+                      ],
+                      "Resource": "*",
+                      "Condition": {
+                        "Fn::If": [
+                          "HasRegions",
+                          {
+                            "StringEquals": {
+                              "aws:RequestedRegion": {
+                                "Ref": "AllowedRegions"
+                              }
+                            }
+                          },
+                          {
+                            "Ref": "AWS::NoValue"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "cloudadapt:reference",
+            "Value": {
+              "Ref": "Reference"
+            }
+          },
+          {
+            "Key": "cloudadapt:artifact",
+            "Value": "aws-payer-role@1.0.0"
+          }
+        ]
+      }
+    },
+    "RoleDenies": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "Description": {
+          "Fn::Sub": "Cloudadapt: reads this role never makes, reference ${Reference}"
+        },
+        "Path": {
+          "Ref": "RolePath"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyReadsOfSecretsAndData",
+              "Effect": "Deny",
+              "Action": [
+                "ec2:DescribeVpnConnections",
+                "ec2:DescribeInstanceAttribute",
+                "ec2:DescribeLaunchTemplateVersions",
+                "ec2:DescribeSpotFleetRequests",
+                "ec2:DescribeSpotInstanceRequests",
+                "autoscaling:DescribeLaunchConfigurations",
+                "lambda:ListFunctions",
+                "lambda:ListVersionsByFunction",
+                "lambda:GetFunctionConfiguration",
+                "lambda:GetFunction",
+                "ecs:DescribeTaskDefinition",
+                "ecs:DescribeTasks",
+                "cloudformation:DescribeStacks",
+                "cloudformation:GetTemplate",
+                "directconnect:DescribeVirtualInterfaces",
+                "cognito-idp:ListUsers",
+                "sns:ListSubscriptions",
+                "sagemaker:Describe*",
+                "glue:GetJobRuns",
+                "codebuild:BatchGetProjects",
+                "batch:DescribeJobDefinitions",
+                "cloudtrail:LookupEvents",
+                "s3:GetObjectTorrent",
+                "s3:GetObjectVersionTorrent",
+                "s3:ListBucketVersions",
+                "ssm:GetParameter*",
+                "secretsmanager:GetSecretValue",
+                "cognito-idp:DescribeUserPoolClient",
+                "glue:GetConnection*",
+                "ec2:GetPasswordData",
+                "ec2:GetConsoleOutput",
+                "dynamodb:GetItem",
+                "dynamodb:Query",
+                "dynamodb:Scan",
+                "logs:GetLogEvents",
+                "logs:FilterLogEvents",
+                "sqs:ReceiveMessage",
+                "kinesis:GetRecords",
+                "athena:GetQueryResults",
+                "ecr:BatchGetImage",
+                "codecommit:GetFile",
+                "dynamodb:BatchGetItem",
+                "dynamodb:PartiQLSelect",
+                "dynamodb:GetRecords",
+                "account:GetAlternateContact",
+                "account:GetPrimaryEmail",
+                "account:GetContactInformation",
+                "iam:List*",
+                "iam:GetLoginProfile",
+                "route53:List*",
+                "config:SelectResourceConfig",
+                "config:BatchGetResourceConfig",
+                "config:GetResourceConfigHistory",
+                "config:SelectAggregateResourceConfig",
+                "config:BatchGetAggregateResourceConfig",
+                "config:GetAggregateResourceConfig",
+                "tag:GetResources",
+                "amplify:ListApps",
+                "amplify:GetApp",
+                "amplify:GetBranch",
+                "amplify:ListBranches",
+                "apprunner:DescribeService",
+                "elasticbeanstalk:DescribeConfigurationSettings",
+                "codebuild:BatchGetBuilds",
+                "batch:DescribeJobs",
+                "sagemaker:DescribeModel",
+                "sagemaker:DescribeNotebookInstanceLifecycleConfig",
+                "elasticmapreduce:DescribeCluster",
+                "elasticmapreduce:ListSteps",
+                "elasticmapreduce:DescribeStep",
+                "elasticmapreduce:ListBootstrapActions",
+                "glue:GetJob",
+                "glue:GetJobs",
+                "states:DescribeExecution",
+                "states:GetExecutionHistory",
+                "states:DescribeStateMachine",
+                "ssm:ListCommands",
+                "ssm:ListCommandInvocations",
+                "ssm:GetCommandInvocation",
+                "ssm:GetDocument",
+                "rds:DownloadDBLogFilePortion",
+                "apigateway:GET",
+                "kafkaconnect:DescribeConnector",
+                "kafkaconnect:DescribeConnectorOperation",
+                "lambda:GetLayerVersion",
+                "eks:DescribeAddon",
+                "ec2:DescribeLaunchTemplates",
+                "ec2:DescribePrincipalIdFormat",
+                "ec2:DescribeBundleTasks",
+                "ec2:DescribeConversionTasks",
+                "ec2:DescribeImportImageTasks",
+                "ec2:DescribeImportSnapshotTasks",
+                "ec2:DescribeImageAttribute",
+                "autoscaling:DescribeLifecycleHooks",
+                "elasticloadbalancing:DescribeListeners",
+                "elasticloadbalancing:DescribeRules",
+                "elasticloadbalancing:DescribeWebACLAssociation"
+              ],
+              "Resource": "*"
+            },
+            {
+              "Fn::If": [
+                "NotInPlace",
+                {
+                  "Sid": "DenyObjectReads",
+                  "Effect": "Deny",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:GetObjectVersion"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
+            },
+            {
+              "Fn::If": [
+                "InPlace",
+                {
+                  "Sid": "DenyObjectReadsOutsideExport",
+                  "Effect": "Deny",
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:GetObjectVersion"
+                  ],
+                  "NotResource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${ExportBucket}/${ExportPrefix}/*"
+                    }
+                  ]
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
+            },
+            {
+              "Fn::If": [
+                "NotInPlace",
+                {
+                  "Sid": "DenyBucketListing",
+                  "Effect": "Deny",
+                  "Action": "s3:ListBucket",
+                  "Resource": "*"
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
+            },
+            {
+              "Fn::If": [
+                "InPlace",
+                {
+                  "Sid": "DenyBucketListingOutsideExport",
+                  "Effect": "Deny",
+                  "Action": "s3:ListBucket",
+                  "NotResource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${ExportBucket}"
+                    }
+                  ]
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
+            },
+            {
+              "Fn::If": [
+                "InPlace",
+                {
+                  "Sid": "DenyListingAboveExportFolder",
+                  "Effect": "Deny",
+                  "Action": "s3:ListBucket",
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${ExportBucket}"
+                    }
+                  ],
+                  "Condition": {
+                    "StringNotLike": {
+                      "s3:prefix": [
+                        {
+                          "Fn::Sub": "${ExportPrefix}/*"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "RoleResourceConfiguration1": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Condition": "OnResourceConfiguration",
+      "Properties": {
+        "Description": {
+          "Fn::Sub": "Cloudadapt resource configuration 1, reference ${Reference}"
+        },
+        "Path": {
+          "Ref": "RolePath"
+        },
+        "Roles": [
+          {
+            "Ref": "Role"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ResourceConfiguration1",
+              "Effect": "Allow",
+              "Action": [
+                "ec2:DescribeAccountAttributes",
+                "ec2:DescribeAggregateIdFormat",
+                "ec2:DescribeApplicationStatus",
+                "ec2:DescribeApplicationStatusCheckAssociations",
+                "ec2:DescribeApplicationStatusChecks",
+                "ec2:DescribeAvailabilityZones",
+                "ec2:DescribeCapacityBlockExtensionHistory",
+                "ec2:DescribeCapacityBlockExtensionOfferings",
+                "ec2:DescribeCapacityBlockOfferings",
+                "ec2:DescribeCapacityBlockStatus",
+                "ec2:DescribeCapacityBlocks",
+                "ec2:DescribeCapacityManagerDataExports",
+                "ec2:DescribeCapacityReservationBillingRequests",
+                "ec2:DescribeCapacityReservationCancellationQuotes",
+                "ec2:DescribeCapacityReservationDateChangeQuotes",
+                "ec2:DescribeCapacityReservationFleets",
+                "ec2:DescribeCapacityReservationTopology",
+                "ec2:DescribeCapacityReservations",
+                "ec2:DescribeClassicLinkInstances",
+                "ec2:DescribeElasticGpus",
+                "ec2:DescribeExportImageTasks",
+                "ec2:DescribeExportTasks",
+                "ec2:DescribeFastLaunchImages",
+                "ec2:DescribeFastSnapshotRestores",
+                "ec2:DescribeFleetHistory",
+                "ec2:DescribeFleetInstances",
+                "ec2:DescribeFleets",
+                "ec2:DescribeFpgaImageAttribute",
+                "ec2:DescribeFpgaImages",
+                "ec2:DescribeHostReservationOfferings",
+                "ec2:DescribeHostReservations",
+                "ec2:DescribeHosts",
+                "ec2:DescribeIamInstanceProfileAssociations",
+                "ec2:DescribeIdFormat",
+                "ec2:DescribeImageReferences",
+                "ec2:DescribeImageUsageReportEntries",
+                "ec2:DescribeImageUsageReports",
+                "ec2:DescribeImages",
+                "ec2:DescribeInstanceCreditSpecifications",
+                "ec2:DescribeInstanceEventNotificationAttributes",
+                "ec2:DescribeInstanceEventWindows",
+                "ec2:DescribeInstanceImageMetadata",
+                "ec2:DescribeInstanceSqlHaHistoryStates",
+                "ec2:DescribeInstanceSqlHaStates",
+                "ec2:DescribeInstanceStatus",
+                "ec2:DescribeInstanceTopology",
+                "ec2:DescribeInstanceTypeOfferings",
+                "ec2:DescribeInstanceTypes",
+                "ec2:DescribeInstances",
+                "ec2:DescribeKeyPairs",
+                "ec2:DescribeLockedSnapshots",
+                "ec2:DescribePlacementGroups",
+                "ec2:DescribeRegions",
+                "ec2:DescribeReplaceRootVolumeTasks",
+                "ec2:DescribeReservedInstances",
+                "ec2:DescribeReservedInstancesListings",
+                "ec2:DescribeReservedInstancesModifications",
+                "ec2:DescribeReservedInstancesOfferings",
+                "ec2:DescribeScheduledInstanceAvailability",
+                "ec2:DescribeScheduledInstances",
+                "ec2:DescribeSnapshotAttribute",
+                "ec2:DescribeSnapshotTierStatus",
+                "ec2:DescribeSnapshots",
+                "ec2:DescribeSpotDatafeedSubscription",
+                "ec2:DescribeSpotFleetInstances",
+                "ec2:DescribeSpotFleetRequestHistory",
+                "ec2:DescribeSpotPriceHistory",
+                "ec2:DescribeStoreImageTasks",
+                "ec2:DescribeTags",
+                "ec2:DescribeVolumeAttribute",
+                "ec2:DescribeVolumeStatus",
+                "ec2:DescribeVolumes",
+                "ec2:DescribeVolumesModifications",
+                "ec2:ListImagesInRecycleBin",
+                "ec2:ListSnapshotsInRecycleBin",
+                "ec2:ListVolumesInRecycleBin",
+                "autoscaling:DescribeAccountLimits",
+                "autoscaling:DescribeAccountSettings",
+                "autoscaling:DescribeAdjustmentTypes",
+                "autoscaling:DescribeAutoScalingGroups",
+                "autoscaling:DescribeAutoScalingInstances",
+                "autoscaling:DescribeAutoScalingNotificationTypes",
+                "autoscaling:DescribeInstanceRefreshes",
+                "autoscaling:DescribeLifecycleHookTypes",
+                "autoscaling:DescribeLoadBalancerTargetGroups",
+                "autoscaling:DescribeLoadBalancers",
+                "autoscaling:DescribeMetricCollectionTypes",
+                "autoscaling:DescribeNotificationConfigurations",
+                "autoscaling:DescribePolicies",
+                "autoscaling:DescribeScalingActivities",
+                "autoscaling:DescribeScalingProcessTypes",
+                "autoscaling:DescribeScheduledActions",
+                "autoscaling:DescribeTags",
+                "autoscaling:DescribeTerminationPolicyTypes",
+                "autoscaling:DescribeTrafficSources",
+                "autoscaling:DescribeWarmPool",
+                "elasticloadbalancing:DescribeAccountLimits",
+                "elasticloadbalancing:DescribeCapacityReservation",
+                "elasticloadbalancing:DescribeInstanceHealth",
+                "elasticloadbalancing:DescribeListenerAttributes",
+                "elasticloadbalancing:DescribeListenerCertificates",
+                "elasticloadbalancing:DescribeLoadBalancerAttributes",
+                "elasticloadbalancing:DescribeLoadBalancerPolicies",
+                "elasticloadbalancing:DescribeLoadBalancerPolicyTypes",
+                "elasticloadbalancing:DescribeLoadBalancers",
+                "elasticloadbalancing:DescribeSSLPolicies",
+                "elasticloadbalancing:DescribeTags",
+                "elasticloadbalancing:DescribeTargetGroupAttributes",
+                "elasticloadbalancing:DescribeTargetGroups",
+                "elasticloadbalancing:DescribeTargetHealth",
+                "elasticloadbalancing:DescribeTrustStoreAssociations",
+                "elasticloadbalancing:DescribeTrustStoreRevocations",
+                "elasticloadbalancing:DescribeTrustStores"
+              ],
+              "Resource": "*",
+              "Condition": {
+                "Fn::If": [
+                  "HasRegions",
+                  {
+                    "StringEquals": {
+                      "aws:RequestedRegion": {
+                        "Ref": "AllowedRegions"
+                      }
+                    }
+                  },
+                  {
+                    "Ref": "AWS::NoValue"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "RoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Role",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

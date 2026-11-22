@@ -1,0 +1,37 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Assume",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::099858267394:root"
+      },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEquals": {
+          "sts:ExternalId": "${ExternalIdStem}.${AWS::AccountId}"
+        },
+        "ArnEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::099858267394:role/cloudadapt-connector"
+        }
+      }
+    },
+    {
+      "Sid": "SessionAttributes",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::099858267394:root"
+      },
+      "Action": [
+        "sts:SetSourceIdentity",
+        "sts:TagSession"
+      ],
+      "Condition": {
+        "ArnEquals": {
+          "aws:PrincipalArn": "arn:aws:iam::099858267394:role/cloudadapt-connector"
+        }
+      }
+    }
+  ]
+}
