@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-organization-role",
-      "version": "1.1.0"
+      "version": "1.1.1"
     }
   },
   "Parameters": {
@@ -157,14 +157,6 @@
         }
       ]
     },
-    "OnAccountList": {
-      "Fn::Equals": [
-        {
-          "Ref": "AccountList"
-        },
-        "true"
-      ]
-    },
     "OnCostTotals": {
       "Fn::Equals": [
         {
@@ -185,7 +177,7 @@
           "Ref": "RolePath"
         },
         "Description": {
-          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-organization-role 1.1.0, https://github.com/kubeadapt/cloudadapt-aws-templates"
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-organization-role 1.1.1, https://github.com/kubeadapt/cloudadapt-aws-templates"
         },
         "MaxSessionDuration": 3600,
         "PermissionsBoundary": {
@@ -254,6 +246,9 @@
         "ManagedPolicyArns": [
           {
             "Ref": "RoleDenies"
+          },
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/job-function/ViewOnlyAccess"
           }
         ],
         "Policies": [
@@ -267,25 +262,6 @@
                   "Effect": "Allow",
                   "Action": "organizations:DescribeOrganization",
                   "Resource": "*"
-                },
-                {
-                  "Fn::If": [
-                    "OnAccountList",
-                    {
-                      "Sid": "AccountList",
-                      "Effect": "Allow",
-                      "Action": [
-                        "organizations:ListAccounts",
-                        "organizations:ListRoots",
-                        "organizations:ListOrganizationalUnitsForParent",
-                        "organizations:ListParents"
-                      ],
-                      "Resource": "*"
-                    },
-                    {
-                      "Ref": "AWS::NoValue"
-                    }
-                  ]
                 },
                 {
                   "Fn::If": [
@@ -336,7 +312,7 @@
           },
           {
             "Key": "cloudadapt:artifact",
-            "Value": "aws-organization-role@1.1.0"
+            "Value": "aws-organization-role@1.1.1"
           }
         ]
       }
@@ -459,6 +435,51 @@
                 "elasticloadbalancing:DescribeWebACLAssociation"
               ],
               "Resource": "*"
+            },
+            {
+              "Fn::If": [
+                "HasRegions",
+                {
+                  "Sid": "DenyOutsideAllowedRegions",
+                  "Effect": "Deny",
+                  "NotAction": [
+                    "account:*",
+                    "billing:*",
+                    "bcm-data-exports:*",
+                    "budgets:*",
+                    "ce:*",
+                    "cloudfront:*",
+                    "cur:*",
+                    "ec2:DescribeRegions",
+                    "freetier:*",
+                    "globalaccelerator:*",
+                    "health:*",
+                    "iam:*",
+                    "invoicing:*",
+                    "organizations:*",
+                    "pricing:*",
+                    "route53:*",
+                    "s3:GetBucketLocation",
+                    "s3:ListAllMyBuckets",
+                    "savingsplans:*",
+                    "shield:*",
+                    "sts:*",
+                    "support:*",
+                    "trustedadvisor:*"
+                  ],
+                  "Resource": "*",
+                  "Condition": {
+                    "StringNotEquals": {
+                      "aws:RequestedRegion": {
+                        "Ref": "AllowedRegions"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
             }
           ]
         }

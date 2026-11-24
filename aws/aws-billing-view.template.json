@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-billing-view",
-      "version": "1.1.0"
+      "version": "1.1.1"
     }
   },
   "Parameters": {
@@ -29,7 +29,7 @@
           "Fn::Sub": "cloudadapt-${Reference}"
         },
         "Description": {
-          "Fn::Sub": "Cloudadapt cost totals, reference ${Reference}, aws-billing-view 1.1.0"
+          "Fn::Sub": "Cloudadapt cost totals, reference ${Reference}, aws-billing-view 1.1.1"
         },
         "SourceViews": [
           {
