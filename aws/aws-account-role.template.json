@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-account-role",
-      "version": "1.1.1"
+      "version": "1.1.2"
     }
   },
   "Parameters": {
@@ -306,14 +306,6 @@
         "true"
       ]
     },
-    "OnCostTotals": {
-      "Fn::Equals": [
-        {
-          "Ref": "CostTotals"
-        },
-        "true"
-      ]
-    },
     "OnInvoiceTotals": {
       "Fn::Equals": [
         {
@@ -391,7 +383,7 @@
           "Ref": "RolePath"
         },
         "Description": {
-          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-account-role 1.1.1, https://github.com/kubeadapt/cloudadapt-aws-templates"
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-account-role 1.1.2, https://github.com/kubeadapt/cloudadapt-aws-templates"
         },
         "MaxSessionDuration": 3600,
         "PermissionsBoundary": {
@@ -472,6 +464,36 @@
               "Version": "2012-10-17",
               "Statement": [
                 {
+                  "Sid": "CostAndConfiguration",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ce:Get*",
+                    "ce:Describe*",
+                    "ce:List*",
+                    "compute-optimizer:Get*",
+                    "compute-optimizer:Describe*",
+                    "budgets:ViewBudget",
+                    "budgets:Describe*",
+                    "s3:GetBucket*",
+                    "s3:GetLifecycleConfiguration",
+                    "s3:GetIntelligentTieringConfiguration",
+                    "s3:GetStorageLensConfiguration",
+                    "s3:ListStorageLensConfigurations",
+                    "s3:GetAccelerateConfiguration",
+                    "s3:GetAnalyticsConfiguration",
+                    "s3:GetEncryptionConfiguration",
+                    "s3:GetInventoryConfiguration",
+                    "s3:GetMetricsConfiguration",
+                    "s3:GetReplicationConfiguration",
+                    "es:DescribeDomain",
+                    "es:DescribeDomains",
+                    "es:DescribeDomainConfig",
+                    "es:List*",
+                    "elasticloadbalancing:DescribeTargetGroupAttributes"
+                  ],
+                  "Resource": "*"
+                },
+                {
                   "Sid": "SignInCheck",
                   "Effect": "Allow",
                   "Action": "organizations:DescribeOrganization",
@@ -484,7 +506,6 @@
                       "Sid": "NetworkLayoutOnReference",
                       "Effect": "Allow",
                       "Action": [
-                        "elasticloadbalancing:DescribeTargetGroupAttributes",
                         "network-firewall:ListFirewalls",
                         "network-firewall:DescribeFirewall"
                       ],
@@ -552,31 +573,6 @@
                       "Action": [
                         "savingsplans:DescribeSavingsPlans",
                         "savingsplans:DescribeSavingsPlanRates"
-                      ],
-                      "Resource": "*"
-                    },
-                    {
-                      "Ref": "AWS::NoValue"
-                    }
-                  ]
-                },
-                {
-                  "Fn::If": [
-                    "OnCostTotals",
-                    {
-                      "Sid": "CostTotals",
-                      "Effect": "Allow",
-                      "Action": [
-                        "ce:GetCostAndUsage",
-                        "ce:GetCostForecast",
-                        "ce:GetSavingsPlansUtilization",
-                        "ce:GetSavingsPlansUtilizationDetails",
-                        "ce:GetSavingsPlansCoverage",
-                        "ce:GetReservationUtilization",
-                        "ce:GetReservationCoverage",
-                        "ce:GetSavingsPlansPurchaseRecommendation",
-                        "ce:GetReservationPurchaseRecommendation",
-                        "ce:GetAnomalies"
                       ],
                       "Resource": "*"
                     },
@@ -722,7 +718,7 @@
           },
           {
             "Key": "cloudadapt:artifact",
-            "Value": "aws-account-role@1.1.1"
+            "Value": "aws-account-role@1.1.2"
           }
         ]
       }
@@ -749,18 +745,14 @@
                 "ec2:DescribeSpotFleetRequests",
                 "ec2:DescribeSpotInstanceRequests",
                 "autoscaling:DescribeLaunchConfigurations",
-                "lambda:ListFunctions",
                 "lambda:ListVersionsByFunction",
                 "lambda:GetFunctionConfiguration",
                 "lambda:GetFunction",
-                "ecs:DescribeTaskDefinition",
-                "ecs:DescribeTasks",
                 "cloudformation:DescribeStacks",
                 "cloudformation:GetTemplate",
                 "directconnect:DescribeVirtualInterfaces",
                 "cognito-idp:ListUsers",
                 "sns:ListSubscriptions",
-                "sagemaker:Describe*",
                 "glue:GetJobRuns",
                 "codebuild:BatchGetProjects",
                 "batch:DescribeJobDefinitions",
@@ -796,10 +788,6 @@
                 "config:SelectResourceConfig",
                 "config:BatchGetResourceConfig",
                 "config:GetResourceConfigHistory",
-                "config:SelectAggregateResourceConfig",
-                "config:BatchGetAggregateResourceConfig",
-                "config:GetAggregateResourceConfig",
-                "tag:GetResources",
                 "amplify:ListApps",
                 "amplify:GetApp",
                 "amplify:GetBranch",
@@ -808,7 +796,6 @@
                 "elasticbeanstalk:DescribeConfigurationSettings",
                 "codebuild:BatchGetBuilds",
                 "batch:DescribeJobs",
-                "sagemaker:DescribeModel",
                 "sagemaker:DescribeNotebookInstanceLifecycleConfig",
                 "elasticmapreduce:DescribeCluster",
                 "elasticmapreduce:ListSteps",
@@ -824,13 +811,10 @@
                 "ssm:GetCommandInvocation",
                 "ssm:GetDocument",
                 "rds:DownloadDBLogFilePortion",
-                "apigateway:GET",
                 "kafkaconnect:DescribeConnector",
                 "kafkaconnect:DescribeConnectorOperation",
                 "lambda:GetLayerVersion",
                 "eks:DescribeAddon",
-                "ec2:DescribeLaunchTemplates",
-                "ec2:DescribePrincipalIdFormat",
                 "ec2:DescribeBundleTasks",
                 "ec2:DescribeConversionTasks",
                 "ec2:DescribeImportImageTasks",
@@ -839,9 +823,31 @@
                 "autoscaling:DescribeLifecycleHooks",
                 "elasticloadbalancing:DescribeListeners",
                 "elasticloadbalancing:DescribeRules",
-                "elasticloadbalancing:DescribeWebACLAssociation"
+                "elasticloadbalancing:DescribeWebACLAssociation",
+                "sns:ListSubscriptionsByTopic",
+                "sns:GetSubscriptionAttributes",
+                "cognito-idp:ListUsersInGroup",
+                "cloudformation:ListExports",
+                "lex:GetUtterancesView",
+                "secretsmanager:BatchGetSecretValue",
+                "rds:DownloadCompleteDBLogFile",
+                "logs:StartQuery",
+                "ecr:GetDownloadUrlForLayer"
               ],
               "Resource": "*"
+            },
+            {
+              "Sid": "DenyApiKeysAndStageVariables",
+              "Effect": "Deny",
+              "Action": "apigateway:GET",
+              "Resource": [
+                "arn:aws:apigateway:*::/apikeys",
+                "arn:aws:apigateway:*::/apikeys/*",
+                "arn:aws:apigateway:*::/restapis/*/stages",
+                "arn:aws:apigateway:*::/restapis/*/stages/*",
+                "arn:aws:apigateway:*::/apis/*/stages",
+                "arn:aws:apigateway:*::/apis/*/stages/*"
+              ]
             },
             {
               "Fn::If": [
@@ -1020,7 +1026,6 @@
                 "elasticloadbalancing:DescribeLoadBalancerPolicyTypes",
                 "elasticloadbalancing:DescribeSSLPolicies",
                 "elasticloadbalancing:DescribeTags",
-                "elasticloadbalancing:DescribeTargetGroupAttributes",
                 "elasticloadbalancing:DescribeTrustStoreAssociations",
                 "elasticloadbalancing:DescribeTrustStoreRevocations",
                 "elasticloadbalancing:DescribeTrustStores"

@@ -2,6 +2,36 @@
   "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "CostAndConfiguration",
+      "Effect": "Allow",
+      "Action": [
+        "ce:Get*",
+        "ce:Describe*",
+        "ce:List*",
+        "compute-optimizer:Get*",
+        "compute-optimizer:Describe*",
+        "budgets:ViewBudget",
+        "budgets:Describe*",
+        "s3:GetBucket*",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetIntelligentTieringConfiguration",
+        "s3:GetStorageLensConfiguration",
+        "s3:ListStorageLensConfigurations",
+        "s3:GetAccelerateConfiguration",
+        "s3:GetAnalyticsConfiguration",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetInventoryConfiguration",
+        "s3:GetMetricsConfiguration",
+        "s3:GetReplicationConfiguration",
+        "es:DescribeDomain",
+        "es:DescribeDomains",
+        "es:DescribeDomainConfig",
+        "es:List*",
+        "elasticloadbalancing:DescribeTargetGroupAttributes"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "SignInCheck${Reference}",
       "Effect": "Allow",
       "Action": "organizations:DescribeOrganization",
@@ -11,7 +41,6 @@
       "Sid": "NetworkLayoutOnReference",
       "Effect": "Allow",
       "Action": [
-        "elasticloadbalancing:DescribeTargetGroupAttributes",
         "network-firewall:ListFirewalls",
         "network-firewall:DescribeFirewall"
       ],

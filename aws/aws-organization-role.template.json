@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-organization-role",
-      "version": "1.1.1"
+      "version": "1.1.2"
     }
   },
   "Parameters": {
@@ -177,7 +177,7 @@
           "Ref": "RolePath"
         },
         "Description": {
-          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-organization-role 1.1.1, https://github.com/kubeadapt/cloudadapt-aws-templates"
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-organization-role 1.1.2, https://github.com/kubeadapt/cloudadapt-aws-templates"
         },
         "MaxSessionDuration": 3600,
         "PermissionsBoundary": {
@@ -253,7 +253,7 @@
         ],
         "Policies": [
           {
-            "PolicyName": "cloudadapt-read",
+            "PolicyName": "cloudadapt-read-organization",
             "PolicyDocument": {
               "Version": "2012-10-17",
               "Statement": [
@@ -312,7 +312,7 @@
           },
           {
             "Key": "cloudadapt:artifact",
-            "Value": "aws-organization-role@1.1.1"
+            "Value": "aws-organization-role@1.1.2"
           }
         ]
       }
@@ -339,18 +339,14 @@
                 "ec2:DescribeSpotFleetRequests",
                 "ec2:DescribeSpotInstanceRequests",
                 "autoscaling:DescribeLaunchConfigurations",
-                "lambda:ListFunctions",
                 "lambda:ListVersionsByFunction",
                 "lambda:GetFunctionConfiguration",
                 "lambda:GetFunction",
-                "ecs:DescribeTaskDefinition",
-                "ecs:DescribeTasks",
                 "cloudformation:DescribeStacks",
                 "cloudformation:GetTemplate",
                 "directconnect:DescribeVirtualInterfaces",
                 "cognito-idp:ListUsers",
                 "sns:ListSubscriptions",
-                "sagemaker:Describe*",
                 "glue:GetJobRuns",
                 "codebuild:BatchGetProjects",
                 "batch:DescribeJobDefinitions",
@@ -389,10 +385,6 @@
                 "config:SelectResourceConfig",
                 "config:BatchGetResourceConfig",
                 "config:GetResourceConfigHistory",
-                "config:SelectAggregateResourceConfig",
-                "config:BatchGetAggregateResourceConfig",
-                "config:GetAggregateResourceConfig",
-                "tag:GetResources",
                 "amplify:ListApps",
                 "amplify:GetApp",
                 "amplify:GetBranch",
@@ -401,7 +393,6 @@
                 "elasticbeanstalk:DescribeConfigurationSettings",
                 "codebuild:BatchGetBuilds",
                 "batch:DescribeJobs",
-                "sagemaker:DescribeModel",
                 "sagemaker:DescribeNotebookInstanceLifecycleConfig",
                 "elasticmapreduce:DescribeCluster",
                 "elasticmapreduce:ListSteps",
@@ -417,13 +408,10 @@
                 "ssm:GetCommandInvocation",
                 "ssm:GetDocument",
                 "rds:DownloadDBLogFilePortion",
-                "apigateway:GET",
                 "kafkaconnect:DescribeConnector",
                 "kafkaconnect:DescribeConnectorOperation",
                 "lambda:GetLayerVersion",
                 "eks:DescribeAddon",
-                "ec2:DescribeLaunchTemplates",
-                "ec2:DescribePrincipalIdFormat",
                 "ec2:DescribeBundleTasks",
                 "ec2:DescribeConversionTasks",
                 "ec2:DescribeImportImageTasks",
@@ -432,9 +420,31 @@
                 "autoscaling:DescribeLifecycleHooks",
                 "elasticloadbalancing:DescribeListeners",
                 "elasticloadbalancing:DescribeRules",
-                "elasticloadbalancing:DescribeWebACLAssociation"
+                "elasticloadbalancing:DescribeWebACLAssociation",
+                "sns:ListSubscriptionsByTopic",
+                "sns:GetSubscriptionAttributes",
+                "cognito-idp:ListUsersInGroup",
+                "cloudformation:ListExports",
+                "lex:GetUtterancesView",
+                "secretsmanager:BatchGetSecretValue",
+                "rds:DownloadCompleteDBLogFile",
+                "logs:StartQuery",
+                "ecr:GetDownloadUrlForLayer"
               ],
               "Resource": "*"
+            },
+            {
+              "Sid": "DenyApiKeysAndStageVariables",
+              "Effect": "Deny",
+              "Action": "apigateway:GET",
+              "Resource": [
+                "arn:aws:apigateway:*::/apikeys",
+                "arn:aws:apigateway:*::/apikeys/*",
+                "arn:aws:apigateway:*::/restapis/*/stages",
+                "arn:aws:apigateway:*::/restapis/*/stages/*",
+                "arn:aws:apigateway:*::/apis/*/stages",
+                "arn:aws:apigateway:*::/apis/*/stages/*"
+              ]
             },
             {
               "Fn::If": [
