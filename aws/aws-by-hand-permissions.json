@@ -21,6 +21,7 @@
         "ec2:DescribeVpcEndpoints",
         "ec2:DescribeVpcPeeringConnections",
         "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeAddresses",
         "ec2:DescribeManagedPrefixLists",
         "ec2:GetManagedPrefixListEntries",
         "elasticloadbalancing:DescribeLoadBalancers"

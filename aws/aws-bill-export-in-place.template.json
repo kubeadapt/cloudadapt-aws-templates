@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-bill-export-in-place",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   },
   "Parameters": {
@@ -114,7 +114,7 @@
             "Fn::Sub": "cloudadapt-${Reference}"
           },
           "Description": {
-            "Fn::Sub": "Cloudadapt bill export, reference ${Reference}, aws-bill-export-in-place 1.0.0"
+            "Fn::Sub": "Cloudadapt bill export, reference ${Reference}, aws-bill-export-in-place 1.1.0"
           },
           "DataQuery": {
             "QueryStatement": {

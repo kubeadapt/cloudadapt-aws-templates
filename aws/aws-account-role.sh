@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016,SC2269,SC2317 # JSON in single quotes; the values block at the end is data
-# Cloudadapt: the account role, by script. aws-account-role.sh 1.0.0. Generated; do not edit.
+# Cloudadapt: the account role, by script. aws-account-role.sh 1.1.0. Generated; do not edit.
 # Creates the same role as the template aws-account-role. Run it with --dry-run to see the commands.
 # Save it as a file and run it with bash: it reads its values from the block at its end, as text.
 set -euo pipefail
@@ -175,7 +175,7 @@ DENIES=()
 add() { STATEMENTS+=("$1"); }
 deny() { DENIES+=("$1"); }
 add '{"Sid":"SignInCheck","Effect":"Allow","Action":"organizations:DescribeOrganization","Resource":"*"}'
-if [ "${NETWORK_LAYOUT}" = true ]; then add '{"Sid":"NetworkLayout","Effect":"Allow","Action":["ec2:DescribeRegions","ec2:DescribeVpcs","ec2:DescribeSubnets","ec2:DescribeRouteTables","ec2:DescribeNatGateways","ec2:DescribeInternetGateways","ec2:DescribeEgressOnlyInternetGateways","ec2:DescribeVpcEndpoints","ec2:DescribeVpcPeeringConnections","ec2:DescribeNetworkInterfaces","ec2:DescribeManagedPrefixLists","ec2:GetManagedPrefixListEntries","elasticloadbalancing:DescribeLoadBalancers"],"Resource":"*"'"${REGION_CONDITION}"'}'; fi
+if [ "${NETWORK_LAYOUT}" = true ]; then add '{"Sid":"NetworkLayout","Effect":"Allow","Action":["ec2:DescribeRegions","ec2:DescribeVpcs","ec2:DescribeSubnets","ec2:DescribeRouteTables","ec2:DescribeNatGateways","ec2:DescribeInternetGateways","ec2:DescribeEgressOnlyInternetGateways","ec2:DescribeVpcEndpoints","ec2:DescribeVpcPeeringConnections","ec2:DescribeNetworkInterfaces","ec2:DescribeAddresses","ec2:DescribeManagedPrefixLists","ec2:GetManagedPrefixListEntries","elasticloadbalancing:DescribeLoadBalancers"],"Resource":"*"'"${REGION_CONDITION}"'}'; fi
 if [ "${NETWORK_LAYOUT}" = true ]; then add '{"Sid":"NetworkLayoutOnReference","Effect":"Allow","Action":["ec2:DescribeTransitGatewayVpcAttachments","ec2:DescribeTransitGateways","ec2:DescribeTransitGatewayRouteTables","ec2:SearchTransitGatewayRoutes","ec2:DescribeVpnGateways","elasticloadbalancing:DescribeLoadBalancerAttributes","elasticloadbalancing:DescribeTargetGroups","elasticloadbalancing:DescribeTargetGroupAttributes","network-firewall:ListFirewalls","network-firewall:DescribeFirewall"],"Resource":"*"'"${REGION_CONDITION}"'}'; fi
 if [ "${CLUSTERS_AND_MACHINES}" = true ]; then add '{"Sid":"ClustersAndMachines","Effect":"Allow","Action":["eks:ListClusters","eks:DescribeCluster","eks:ListNodegroups","eks:DescribeNodegroup","eks:ListFargateProfiles","eks:DescribeFargateProfile","ec2:DescribeInstances","ec2:DescribeVolumes","ec2:DescribeInstanceTypes","ec2:DescribeAvailabilityZones","ec2:DescribeCapacityReservations","autoscaling:DescribeAutoScalingGroups"],"Resource":"*"'"${REGION_CONDITION}"'}'; fi
 if [ "${COMMITMENTS_HELD}" = true ]; then add '{"Sid":"CommitmentsHeld","Effect":"Allow","Action":["ec2:DescribeReservedInstances","ec2:DescribeReservedInstancesModifications","rds:DescribeReservedDBInstances","elasticache:DescribeReservedCacheNodes","es:DescribeReservedInstances","redshift:DescribeReservedNodes","memorydb:DescribeReservedNodes"],"Resource":"*"'"${REGION_CONDITION}"'}'; fi
@@ -203,7 +203,7 @@ if [ "$MODE" = update ]; then
   printf 'Done: the trust of arn:aws:iam::%s:role%s%s\n' "$ACCOUNT" "$ROLE_PATH" "$ROLE_NAME"
   exit 0
 fi
-TAGS=("Key=cloudadapt:reference,Value=${REFERENCE}" "Key=cloudadapt:artifact,Value=aws-account-role.sh@1.0.0")
+TAGS=("Key=cloudadapt:reference,Value=${REFERENCE}" "Key=cloudadapt:artifact,Value=aws-account-role.sh@1.1.0")
 # Your own tags, on the role and on every policy: an organization that requires a tag of its own on a
 # new policy is answered here, which a template cannot do (it gives its policies no tags).
 if [ -n "$TAGS_GIVEN" ]; then
@@ -242,7 +242,7 @@ fi
 BOUNDARY=()
 if [ -n "$PERMISSIONS_BOUNDARY" ]; then BOUNDARY=(--permissions-boundary "$PERMISSIONS_BOUNDARY"); fi
 run iam create-role --role-name "$ROLE_NAME" --path "$ROLE_PATH" --max-session-duration 3600 \
-  --description "Cloudadapt read access, reference ${REFERENCE}, aws-account-role.sh 1.0.0, https://github.com/kubeadapt/cloudadapt-aws-templates" \
+  --description "Cloudadapt read access, reference ${REFERENCE}, aws-account-role.sh 1.1.0, https://github.com/kubeadapt/cloudadapt-aws-templates" \
   --assume-role-policy-document "$TRUST" --tags "${TAGS[@]}" \
   ${BOUNDARY[@]+"${BOUNDARY[@]}"} >/dev/null
 MADE_ROLE=yes

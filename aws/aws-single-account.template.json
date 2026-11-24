@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-single-account",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   },
   "Parameters": {
@@ -521,7 +521,7 @@
           "Ref": "RolePath"
         },
         "Description": {
-          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-single-account 1.0.0, https://github.com/kubeadapt/cloudadapt-aws-templates"
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-single-account 1.1.0, https://github.com/kubeadapt/cloudadapt-aws-templates"
         },
         "MaxSessionDuration": 3600,
         "PermissionsBoundary": {
@@ -621,6 +621,7 @@
                         "ec2:DescribeVpcEndpoints",
                         "ec2:DescribeVpcPeeringConnections",
                         "ec2:DescribeNetworkInterfaces",
+                        "ec2:DescribeAddresses",
                         "ec2:DescribeManagedPrefixLists",
                         "ec2:GetManagedPrefixListEntries",
                         "elasticloadbalancing:DescribeLoadBalancers"
@@ -977,7 +978,7 @@
           },
           {
             "Key": "cloudadapt:artifact",
-            "Value": "aws-single-account@1.0.0"
+            "Value": "aws-single-account@1.1.0"
           }
         ]
       }
@@ -1365,7 +1366,7 @@
             "Fn::Sub": "cloudadapt-${Reference}"
           },
           "Description": {
-            "Fn::Sub": "Cloudadapt bill export, reference ${Reference}, aws-single-account 1.0.0"
+            "Fn::Sub": "Cloudadapt bill export, reference ${Reference}, aws-single-account 1.1.0"
           },
           "DataQuery": {
             "QueryStatement": {

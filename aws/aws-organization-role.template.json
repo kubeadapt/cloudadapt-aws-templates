@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-organization-role",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   },
   "Parameters": {
@@ -185,7 +185,7 @@
           "Ref": "RolePath"
         },
         "Description": {
-          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-organization-role 1.0.0, https://github.com/kubeadapt/cloudadapt-aws-templates"
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-organization-role 1.1.0, https://github.com/kubeadapt/cloudadapt-aws-templates"
         },
         "MaxSessionDuration": 3600,
         "PermissionsBoundary": {
@@ -336,7 +336,7 @@
           },
           {
             "Key": "cloudadapt:artifact",
-            "Value": "aws-organization-role@1.0.0"
+            "Value": "aws-organization-role@1.1.0"
           }
         ]
       }
