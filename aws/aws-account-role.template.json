@@ -4,7 +4,7 @@
   "Metadata": {
     "Cloudadapt": {
       "artifact": "aws-account-role",
-      "version": "1.1.3"
+      "version": "1.1.4"
     }
   },
   "Parameters": {
@@ -383,7 +383,7 @@
           "Ref": "RolePath"
         },
         "Description": {
-          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-account-role 1.1.3, https://github.com/kubeadapt/cloudadapt-aws-templates"
+          "Fn::Sub": "Cloudadapt read access, reference ${Reference}, aws-account-role 1.1.4, https://github.com/kubeadapt/cloudadapt-aws-templates"
         },
         "MaxSessionDuration": 3600,
         "PermissionsBoundary": {
@@ -489,7 +489,25 @@
                     "es:DescribeDomains",
                     "es:DescribeDomainConfig",
                     "es:List*",
-                    "elasticloadbalancing:DescribeTargetGroupAttributes"
+                    "elasticloadbalancing:DescribeTargetGroupAttributes",
+                    "tag:GetResources",
+                    "tag:GetTagKeys",
+                    "tag:GetTagValues",
+                    "resource-explorer-2:Search",
+                    "resource-explorer-2:ListIndexes",
+                    "resource-explorer-2:ListViews",
+                    "resource-groups:ListGroups",
+                    "rds:ListTagsForResource",
+                    "support:DescribeTrustedAdvisorChecks",
+                    "support:DescribeTrustedAdvisorCheckResult",
+                    "support:DescribeTrustedAdvisorCheckSummaries",
+                    "trustedadvisor:ListRecommendations",
+                    "trustedadvisor:ListRecommendationResources",
+                    "trustedadvisor:GetRecommendation",
+                    "health:DescribeEvents",
+                    "health:DescribeEventDetails",
+                    "health:DescribeAffectedEntities",
+                    "cloudwatch:DescribeAlarms"
                   ],
                   "Resource": "*"
                 },
@@ -718,7 +736,7 @@
           },
           {
             "Key": "cloudadapt:artifact",
-            "Value": "aws-account-role@1.1.3"
+            "Value": "aws-account-role@1.1.4"
           }
         ]
       }
@@ -782,9 +800,20 @@
                 "account:GetAlternateContact",
                 "account:GetPrimaryEmail",
                 "account:GetContactInformation",
-                "iam:List*",
+                "iam:ListUsers",
+                "iam:ListAccessKeys",
+                "iam:ListSSHPublicKeys",
+                "iam:ListServiceSpecificCredentials",
+                "iam:ListSigningCertificates",
+                "iam:ListMFADevices",
+                "iam:ListMFADeviceTags",
+                "iam:ListVirtualMFADevices",
+                "iam:ListUserPolicies",
+                "iam:ListAttachedUserPolicies",
+                "iam:ListUserTags",
+                "iam:ListGroupsForUser",
                 "iam:GetLoginProfile",
-                "route53:List*",
+                "route53:ListResourceRecordSets",
                 "config:SelectResourceConfig",
                 "config:BatchGetResourceConfig",
                 "config:GetResourceConfigHistory",
